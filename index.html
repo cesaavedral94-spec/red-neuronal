@@ -2118,6 +2118,23 @@
   Rueda → zoom &nbsp;·&nbsp; Click central + arrastrar → mover vista &nbsp;·&nbsp; Click derecho → opciones &nbsp;·&nbsp; Doble click → editar
 </div>
 
+<!-- ── Modo portafolio (?portafolio): muestra el espacio "Portafolio" con una disposición fija.
+     Usa memoria temporal: no lee ni toca los datos guardados en el navegador. ── -->
+<script>if(/[?&]portafolio\b/.test(location.search)) document.write('<script src="portafolio-datos.js"><\/script>');</script>
+<script>
+(function(){
+  const E=window.__RN_EMBED__; if(!E) return;
+  const M=new Map(), mem={
+    getItem:k=>M.has(String(k))?M.get(String(k)):null, setItem:(k,v)=>{M.set(String(k),String(v));},
+    removeItem:k=>{M.delete(String(k));}, clear:()=>M.clear(), key:i=>[...M.keys()][i]??null, get length(){return M.size;}
+  };
+  Object.defineProperty(window,'localStorage',{value:mem,configurable:true});
+  window.__RN_DEMO__=true;
+  mem.setItem('neural-workspaces-v1',JSON.stringify({activeId:'ws_portafolio',workspaces:[{id:'ws_portafolio',name:E.name,nodes:E.nodes,depthColorMap:E.depthColorMap||{}}]}));
+  mem.setItem('neural-db-v1',JSON.stringify(E.dashboards||{}));
+  mem.setItem('clockPos',JSON.stringify({x:105,y:131}));
+})();
+</script>
 <script>
 // ═══════════════════════════════════════════════════════════════
 //  TIME TRACKING GLOBALS
@@ -4198,6 +4215,8 @@ function seedEspolWorkspace() { return; }
 
   updateEmptyHint();
   seedEspolWorkspace();
+  // Portafolio: encuadre inicial fijo
+  if (window.__RN_DEMO__) { vp = { x: -187, y: 300, s: 1 }; applyViewport(); drawConnections(); }
 })();
 
 // ── Additive patch v1: adds nodes without wiping timeSpent ────
@@ -4766,7 +4785,7 @@ let dbZoom        = 1;
 let dashboardData = {};  // { nodeId: { sheets:[{id,wMm,hMm,blocks:[]}] } }
 
 // ── PDF Storage — IndexedDB, guarda ArrayBuffer nativo (sin base64) ──
-const _IDB_NAME='neural-pdfs-v1', _IDB_STORE='pdfs';
+const _IDB_NAME=(window.__RN_DEMO__?'demo-':'')+'neural-pdfs-v1', _IDB_STORE='pdfs';
 function _idbOpen(){
   return new Promise((res,rej)=>{
     const r=indexedDB.open(_IDB_NAME,1);
@@ -4833,7 +4852,7 @@ function dbBuildPdfBlock(block){
 }
 
 // ── Image Storage — IndexedDB, unlimited size (no localStorage quota issues) ──
-const _IMG_IDB_NAME='neural-imgs-v1', _IMG_IDB_STORE='imgs';
+const _IMG_IDB_NAME=(window.__RN_DEMO__?'demo-':'')+'neural-imgs-v1', _IMG_IDB_STORE='imgs';
 function _imgIdbOpen(){
   return new Promise((res,rej)=>{
     const r=indexedDB.open(_IMG_IDB_NAME,1);
